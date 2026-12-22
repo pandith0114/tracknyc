@@ -31,6 +31,9 @@ export interface StreamState {
   seq: number;
 }
 
+/** Diffs come every ~5 s; after this long without one, a tab coming back reconnects. */
+const SILENT_MS = 15_000;
+
 const INITIAL: StreamState = { trains: new Map(), generatedAtMs: 0, connected: false, health: null, seq: -1 };
 
 /**
@@ -49,15 +52,20 @@ export function useTrainStream(enabled = true): StreamState {
     let source: EventSource | null = null;
     let restartTimer: ReturnType<typeof setTimeout> | undefined;
 
+    let lastMessageAt = Date.now();
+
     const restart = (delayMs: number) => {
+      clearTimeout(restartTimer);
       source?.close();
       restartTimer = setTimeout(connect, delayMs);
     };
 
     const connect = () => {
+      lastMessageAt = Date.now();
       source = new EventSource(`${API_BASE}/api/stream/trains`);
 
       source.addEventListener('snapshot', (e) => {
+        lastMessageAt = Date.now();
         const msg = JSON.parse((e as MessageEvent<string>).data) as SnapshotMessage;
         const trains = new Map<string, TrainState>();
         for (const t of msg.entities) trains.set(t.id, t);
@@ -72,6 +80,7 @@ export function useTrainStream(enabled = true): StreamState {
       });
 
       source.addEventListener('diff', (e) => {
+        lastMessageAt = Date.now();
         const msg = JSON.parse((e as MessageEvent<string>).data) as DiffMessage;
         setState((prev) => {
           if (prev.seq >= 0 && msg.seq !== prev.seq + 1) {
@@ -102,8 +111,17 @@ export function useTrainStream(enabled = true): StreamState {
       };
     };
 
+    // Phones freeze background tabs and may drop the connection without reporting an error.
+    const onVisible = () => {
+      if (!document.hidden && Date.now() - lastMessageAt > SILENT_MS) restart(0);
+    };
+
     connect();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
     return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onVisible);
       clearTimeout(restartTimer);
       source?.close();
     };

@@ -1,7 +1,9 @@
 package nyc.tracknyc.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +12,9 @@ import nyc.live.core.feed.FeedHealthTracker;
 import nyc.live.core.feed.FeedPoller;
 import nyc.live.core.feed.PollingPolicy;
 import nyc.live.core.geo.MotionProfile;
+import nyc.live.core.state.LatestStateStore;
+import nyc.tracknyc.accuracy.AccuracyReports;
+import nyc.tracknyc.accuracy.AccuracyTracker;
 import nyc.tracknyc.api.RateLimitFilter;
 import nyc.tracknyc.app.FeedAdapterFactory;
 import nyc.tracknyc.app.LiveTrainService;
@@ -18,11 +23,14 @@ import nyc.tracknyc.app.PublishingTrainService;
 import nyc.tracknyc.app.TrainStatePublisher;
 import nyc.tracknyc.app.TrainStreamService;
 import nyc.tracknyc.app.TrainPipeline;
+import nyc.tracknyc.network.Trip;
 import nyc.tracknyc.persistence.PostgisGtfsLoader;
 import nyc.tracknyc.persistence.PostgisNetworkRepository;
 import nyc.tracknyc.position.PositionEngine;
 import nyc.tracknyc.position.PositionMode;
+import nyc.tracknyc.position.TrainState;
 import nyc.tracknyc.position.TrainTracker;
+import nyc.tracknyc.realtime.RtFeed;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -78,10 +86,35 @@ public class TrackNycConfiguration {
 
     @Bean
     TrainPipeline trainPipeline(TrackNycProperties props, NetworkService networks, PositionEngine engine,
-                                FeedHealthTracker health, TrainTracker tracker, Clock clock) {
+                                FeedHealthTracker health, TrainTracker tracker, Clock clock,
+                                AccuracyTracker accuracy) {
         Map<String, String> systemByFeed = new LinkedHashMap<>();
         props.getFeeds().forEach(f -> systemByFeed.put(f.getId(), f.getSystem()));
-        return new TrainPipeline(networks, systemByFeed, engine, health, tracker, clock);
+        TrainPipeline pipeline = new TrainPipeline(networks, systemByFeed, engine, health, tracker, clock);
+        pipeline.observe(d -> accuracy.observe(d.system(), d.feed(), tu -> routeOf(networks, d.system(), tu)));
+        return pipeline;
+    }
+
+    @Bean
+    AccuracyTracker accuracyTracker() {
+        return new AccuracyTracker();
+    }
+
+    @Bean
+    AccuracyReports accuracyReports(AccuracyTracker tracker, LatestStateStore<TrainState> store, ObjectMapper mapper,
+                                    Clock clock, TrackNycProperties props) {
+        return new AccuracyReports(tracker, store, mapper, clock, props.getState().getTtl(),
+                props.getState().hasRole("ingest"));
+    }
+
+    /** Some feeds omit the route, which then comes from the matching scheduled trip. */
+    private static String routeOf(NetworkService networks, String system, RtFeed.TripUpdate tu) {
+        if (tu.routeId() != null) {
+            return tu.routeId();
+        }
+        LocalDate date = tu.startDate() != null ? tu.startDate()
+                : networks.system(system).map(n -> LocalDate.now(n.zone())).orElse(LocalDate.now());
+        return networks.matcher(system).flatMap(m -> m.match(tu, date)).map(Trip::routeId).orElse(null);
     }
 
     @Bean(destroyMethod = "close")
@@ -107,8 +140,8 @@ public class TrackNycConfiguration {
     /** Startup order: static data, then feeds, then the position ticker. */
     @Bean
     Starter starter(TrackNycProperties props, NetworkService networks, FeedPoller poller, LiveTrainService live,
-                    TrainStreamService stream) {
-        return new Starter(props, networks, poller, live, stream);
+                    TrainStreamService stream, AccuracyReports accuracy) {
+        return new Starter(props, networks, poller, live, stream, accuracy);
     }
 
     public static class Starter {
@@ -117,14 +150,16 @@ public class TrackNycConfiguration {
         private final FeedPoller poller;
         private final LiveTrainService live;
         private final TrainStreamService stream;
+        private final AccuracyReports accuracy;
 
         Starter(TrackNycProperties props, NetworkService networks, FeedPoller poller, LiveTrainService live,
-                TrainStreamService stream) {
+                TrainStreamService stream, AccuracyReports accuracy) {
             this.props = props;
             this.networks = networks;
             this.poller = poller;
             this.live = live;
             this.stream = stream;
+            this.accuracy = accuracy;
         }
 
         @EventListener(ApplicationReadyEvent.class)
@@ -147,6 +182,12 @@ public class TrackNycConfiguration {
             if (props.getState().hasRole("push")) {
                 stream.broadcastHealth();
             }
+        }
+
+        /** Recomputes the accuracy report and shares it with the instances that serve the API. */
+        @Scheduled(fixedDelay = 15_000)
+        public void publishAccuracy() {
+            accuracy.publish();
         }
 
         /** Nightly static GTFS refresh (live mode only; replay fixtures never change). */

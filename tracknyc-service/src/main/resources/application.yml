@@ -80,6 +80,8 @@ tracknyc:
     enabled: true
     requests-per-second: 20
     burst: 40
+    # Trusted proxies appending to X-Forwarded-For: 0 direct, 1 nginx, 2 CloudFront + ALB.
+    forwarded-for-hops: ${TRACKNYC_FORWARDED_FOR_HOPS:0}
   systems:
     subway:
       display-name: Subway

@@ -119,3 +119,18 @@ export interface TrainDetail {
 export interface NearbyStation {
   stationId: string;
 }
+
+export interface AccuracyHorizon {
+  minutes: number;
+  samples: number;
+  medianAbsSec: number;
+  p90AbsSec: number;
+  /** Positive: predictions ran later than the train arrived. */
+  biasSec: number;
+}
+
+export interface AccuracyResponse {
+  since: string;
+  /** routeId is absent on the whole-system row. */
+  rows: { system: string; routeId?: string | null; horizons: AccuracyHorizon[] }[];
+}

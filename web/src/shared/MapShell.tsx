@@ -3,6 +3,8 @@ import maplibregl, { type Map as MlMap } from 'maplibre-gl';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { loadStyle, NYC_VIEW } from './mapStyle';
+import { isTouch, TOUCH_SLOP_PX } from './phone';
+import { CAMERA_BOUNDS, MIN_ZOOM } from './region';
 
 export interface MapHandles {
   map: MlMap;
@@ -34,18 +36,32 @@ export function MapShell({ onReady }: Props) {
         setFailure(problem);
         return;
       }
+      const touch = isTouch();
+      // Phones report 3x or more; 2x looks the same and draws less than half the pixels.
+      const pixelRatio = touch ? Math.min(window.devicePixelRatio, 2) : undefined;
       try {
         map = new maplibregl.Map({
           container: container.current,
           style,
           center: NYC_VIEW.center,
           zoom: NYC_VIEW.zoom,
+          // Higher pitch pulls in distant tiles towards the horizon; 70 covers ride-along (68).
+          maxPitch: 70,
+          maxBounds: CAMERA_BOUNDS,
+          minZoom: MIN_ZOOM,
+          renderWorldCopies: false,
+          pixelRatio,
           attributionControl: { compact: true },
           // Lets Playwright read pixels back; negligible cost here.
           preserveDrawingBuffer: true,
         });
         map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'bottom-right');
-        const overlay = new MapboxOverlay({ interleaved: false, layers: [] });
+        const overlay = new MapboxOverlay({
+          interleaved: false,
+          layers: [],
+          useDevicePixels: pixelRatio ?? true,
+          pickingRadius: touch ? TOUCH_SLOP_PX : 0,
+        });
         map.addControl(overlay);
         // `load` waits for basemap tiles; if a blocker (e.g. Brave Shields) stalls them, the
         // trains and stations must still appear, so fall back to "style is ready".

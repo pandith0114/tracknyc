@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import nyc.live.core.feed.FeedHealthTracker;
 import nyc.live.core.feed.FeedSnapshot;
 import nyc.live.core.feed.FeedSnapshotListener;
@@ -43,6 +44,13 @@ public class TrainPipeline implements FeedSnapshotListener {
     private final Clock clock;
     private final Map<String, DecodedFeed> latest = new ConcurrentHashMap<>();
 
+    private volatile Consumer<DecodedFeed> observer = d -> { };
+
+    /** Also hands every decoded payload to {@code observer} (accuracy measurement). */
+    public void observe(Consumer<DecodedFeed> observer) {
+        this.observer = observer;
+    }
+
     public TrainPipeline(NetworkLookup networks, Map<String, String> systemByFeed, PositionEngine engine,
                          FeedHealthTracker health, TrainTracker tracker, Clock clock) {
         this.networks = networks;
@@ -61,8 +69,10 @@ public class TrainPipeline implements FeedSnapshotListener {
         if (system == null) {
             throw new IllegalStateException("feed " + snapshot.feedId() + " has no system");
         }
-        latest.put(snapshot.feedId(), new DecodedFeed(snapshot.feedId(), system, feed, snapshot.clockOffset(),
-                snapshot.fetchedAt()));
+        DecodedFeed decoded = new DecodedFeed(snapshot.feedId(), system, feed, snapshot.clockOffset(),
+                snapshot.fetchedAt());
+        latest.put(snapshot.feedId(), decoded);
+        observer.accept(decoded);
         health.recordData(snapshot.feedId(), snapshot.toWallClock(feed.headerTimestamp()));
     }
 

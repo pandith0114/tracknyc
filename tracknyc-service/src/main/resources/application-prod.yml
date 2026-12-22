@@ -1,0 +1,24 @@
+# Deployed environments: SPRING_PROFILES_ACTIVE=prod
+#
+# Every connection setting here has NO default on purpose. application.yml falls back to
+# local-dev values (e.g. password "tracknyc") so `bootRun` just works; in a real environment a
+# missing secret must stop startup, not silently fall back to a known password.
+# ProdProfileTest enforces this.
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+  data:
+    redis:
+      url: ${REDIS_URL}
+
+tracknyc:
+  mode: ${TRACKNYC_MODE}
+  rate-limit:
+    forwarded-for-hops: ${TRACKNYC_FORWARDED_FOR_HOPS}
+
+logging:
+  structured:
+    format:
+      console: ecs   # one JSON object per line, for CloudWatch / Loki

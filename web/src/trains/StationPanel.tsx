@@ -1,6 +1,7 @@
 import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { api } from '../shared/api';
 import { DataTable, type Column } from '../shared/DataTable';
+import { Panel } from '../shared/Panel';
 import { delayClass, delayLabel, minutesUntil } from '../shared/format';
 import { usePolling } from '../shared/usePolling';
 import type { Departure } from '../shared/types';
@@ -20,10 +21,12 @@ export function StationPanel({
 }: {
   stationId: string;
   nowMs: number;
-  onSelectTrain: (trainId: string) => void;
+  /** Returns false when the train is not on the map, e.g. because it has not set off yet. */
+  onSelectTrain: (trainId: string) => boolean;
   onClose: () => void;
 }) {
   const { data: board, error } = usePolling((signal) => api.station(stationId, signal), REFRESH_MS);
+  const [notOnMap, setNotOnMap] = useState(false);
   const [route, setRoute] = useState<string | null>(null);
 
   const departures = board?.departures ?? [];
@@ -81,15 +84,12 @@ export function StationPanel({
         columns={columns}
         rows={shown}
         rowKey={(d) => `${d.tripId}-${d.arrival}`}
-        onRowClick={(d) => onSelectTrain(d.trainId)}
+        onRowClick={(d) => setNotOnMap(!onSelectTrain(d.trainId))}
       />
     );
 
   return (
-    <aside className="panel station" data-testid="station-panel">
-      <button className="close" onClick={onClose} aria-label="Close">
-        ×
-      </button>
+    <Panel className="station" testId="station-panel" onClose={onClose}>
       <h2>{board?.name ?? 'Station'}</h2>
       {lines.length > 0 && (
         <div className="route-filters" role="group" aria-label="Filter by line">
@@ -116,8 +116,9 @@ export function StationPanel({
           ))}
         </div>
       )}
+      {notOnMap && <p className="muted small" role="status">That train is not on the map right now.</p>}
       {body}
-      <p className="muted small">Predictions come from the feed and may be wrong. Click a row to follow that train.</p>
-    </aside>
+      <p className="muted small">Predictions come from the feed and may be wrong. Choose a row to follow that train.</p>
+    </Panel>
   );
 }

@@ -48,11 +48,30 @@ public class RateLimitFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    /**
+     * The client address to rate-limit on.
+     *
+     * <p>Each trusted proxy in front of the app appends the address it received the request from
+     * to {@code X-Forwarded-For}, so with {@code hops} trusted proxies the real client is the
+     * {@code hops}-th entry from the right. Everything to the left of it was supplied by the
+     * client and is ignored: taking the left-most entry would let anyone mint a fresh bucket per
+     * request by sending their own header. Example, CloudFront then ALB ({@code hops = 2}):
+     * {@code "spoofed, client, cloudfront-edge"} resolves to {@code client}.
+     *
+     * <p>If the header has fewer entries than expected, the left-most one is the best available
+     * (the request skipped an outer proxy, which the network layer should prevent). With
+     * {@code hops = 0} the header is ignored entirely.
+     */
     String clientKey(HttpServletRequest request) {
-        if (cfg.isTrustForwardedFor()) {
+        int hops = cfg.getForwardedForHops();
+        if (hops > 0) {
             String xff = request.getHeader("X-Forwarded-For");
             if (xff != null && !xff.isBlank()) {
-                return xff.split(",")[0].trim();
+                String[] entries = xff.split(",");
+                String candidate = entries[Math.max(0, entries.length - hops)].trim();
+                if (!candidate.isEmpty()) {
+                    return candidate;
+                }
             }
         }
         return request.getRemoteAddr();

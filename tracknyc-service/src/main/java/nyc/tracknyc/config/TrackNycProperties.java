@@ -104,8 +104,11 @@ public class TrackNycProperties {
         private boolean enabled = true;
         private double requestsPerSecond = 20;
         private int burst = 40;
-        /** Trust X-Forwarded-For (only behind your own reverse proxy). */
-        private boolean trustForwardedFor = false;
+        /**
+         * Number of trusted reverse proxies in front of the app that append to X-Forwarded-For
+         * (nginx = 1, CloudFront + ALB = 2). 0 ignores the header and uses the socket address.
+         */
+        private int forwardedForHops = 0;
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -113,8 +116,13 @@ public class TrackNycProperties {
         public void setRequestsPerSecond(double requestsPerSecond) { this.requestsPerSecond = requestsPerSecond; }
         public int getBurst() { return burst; }
         public void setBurst(int burst) { this.burst = burst; }
-        public boolean isTrustForwardedFor() { return trustForwardedFor; }
-        public void setTrustForwardedFor(boolean trustForwardedFor) { this.trustForwardedFor = trustForwardedFor; }
+        public int getForwardedForHops() { return forwardedForHops; }
+        public void setForwardedForHops(int forwardedForHops) {
+            if (forwardedForHops < 0) {
+                throw new IllegalArgumentException("tracknyc.rate-limit.forwarded-for-hops must be >= 0");
+            }
+            this.forwardedForHops = forwardedForHops;
+        }
     }
 
     /** Stale-train rules (milestone 4). */

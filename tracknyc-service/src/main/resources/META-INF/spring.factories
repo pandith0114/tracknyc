@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+nyc.tracknyc.config.RequiredProdSettings
