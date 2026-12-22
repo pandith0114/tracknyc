@@ -1,0 +1,49 @@
+# Server overrides, layered on docker-compose.yml. See docs/DEPLOY.md.
+# Only Caddy is reachable from outside; it gets and renews the HTTPS certificate.
+# Needs Docker Compose 2.24 or newer (for !reset).
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD in .env}
+
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+
+  service:
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      TRACKNYC_MODE: live
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD in .env}
+      TRACKNYC_FORWARDED_FOR_HOPS: "2"   # Caddy, then nginx
+    healthcheck:
+      # The first live start downloads and loads the real timetables.
+      start_period: 10m
+
+  web:
+    ports: !reset []
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN:?set DOMAIN in .env}", "--to", "web:80"]
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+
+  prometheus:
+    ports: !reset []
+
+  grafana:
+    ports: !reset []
+
+volumes:
+  caddy_data:
