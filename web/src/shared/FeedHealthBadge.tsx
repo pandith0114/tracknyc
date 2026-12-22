@@ -37,7 +37,10 @@ export function FeedHealthBadge({ health, nowMs }: { health: FeedsHealthResponse
         return (
           <span key={system} className={`badge status-${status.toLowerCase()}`} title={tip} data-testid={`feed-${system}`}>
             <span className="dot" />
-            {LABEL[system] ?? system} · {status === 'DISABLED' ? 'off' : status === 'DOWN' ? 'down' : `updated ${ageLabel(age)}`}
+            <span>
+              {LABEL[system] ?? system} ·{' '}
+              {status === 'DISABLED' ? 'off' : status === 'DOWN' ? 'down' : <><span className="badge-word">updated </span>{ageLabel(age)}</>}
+            </span>
           </span>
         );
       })}

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { api } from '../shared/api';
+import { horizonsFor, seconds } from '../shared/accuracy';
 import { DataTable, type Column } from '../shared/DataTable';
+import { Panel } from '../shared/Panel';
 import { delayClass, delayLabel, minutesUntil } from '../shared/format';
-import type { TrainDetail, TrainState, UpcomingStop } from '../shared/types';
+import type { AccuracyResponse, TrainDetail, TrainState, UpcomingStop } from '../shared/types';
 
 const SOURCE_NOTE: Record<string, string> = {
   GPS: 'reported by the train',
@@ -17,7 +19,15 @@ const stopColumns = (nowMs: number): Column<UpcomingStop>[] => [
 ];
 
 /** Detail of one train: route, delay, and the stops it still has to make. */
-export function TrainPanel({ train, nowMs, onClose }: { train: TrainState; nowMs: number; onClose: () => void }) {
+export function TrainPanel({ train, nowMs, onClose, following, onToggleFollow, accuracy }: {
+  train: TrainState;
+  nowMs: number;
+  onClose: () => void;
+  /** 3D ride-along state; the button only shows when a handler is given (3D view). */
+  following?: boolean;
+  onToggleFollow?: () => void;
+  accuracy?: AccuracyResponse | null;
+}) {
   const [detail, setDetail] = useState<TrainDetail | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -34,21 +44,35 @@ export function TrainPanel({ train, nowMs, onClose }: { train: TrainState; nowMs
   }, [train.id]);
 
   const route = detail?.route ?? train.routeId ?? '?';
+  const measured = horizonsFor(accuracy ?? null, train.system, train.routeId);
   return (
-    <aside className="panel" data-testid="train-panel">
-      <button className="close" onClick={onClose} aria-label="Close">
-        ×
-      </button>
+    <Panel testId="train-panel" onClose={onClose}>
       <h2>
         <span className="bullet" style={{ background: detail?.color ?? '#808183', color: detail?.textColor ?? '#fff' }}>
           {route}
         </span>
         to {train.headsign ?? '—'}
       </h2>
+      {onToggleFollow && (
+        <button className="follow-btn" onClick={onToggleFollow} data-testid="follow-toggle">
+          {following ? 'Stop following' : 'Ride along'}
+        </button>
+      )}
       <p className={`delay ${delayClass(train.delaySec)}`} data-testid="train-delay">
         {delayLabel(train.delaySec)}
         {train.freshness !== 'LIVE' && <span className="stale-tag"> · data is stale</span>}
       </p>
+      {measured.horizons.length > 0 && (
+        <div className="accuracy-card" data-testid="train-accuracy">
+          <strong>How accurate on {measured.scope === 'line' ? `the ${route}` : 'this system'}?</strong>
+          {measured.horizons.map((h) => (
+            <div key={h.minutes}>
+              {h.minutes} min ahead: usually within ±{seconds(h.medianAbsSec)}
+              <span className="muted"> · 9 in 10 within ±{seconds(h.p90AbsSec)}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <dl className="facts">
         <dt>Next stop</dt>
         <dd>
@@ -81,6 +105,6 @@ export function TrainPanel({ train, nowMs, onClose }: { train: TrainState; nowMs
           rowClassName={(s) => (s.skipped ? 'skipped' : undefined)}
         />
       )}
-    </aside>
+    </Panel>
   );
 }

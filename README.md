@@ -31,7 +31,7 @@ without any credentials, and without touching the MTA's servers.
 > timetables are invented and the coordinates are hand-entered approximations. See
 > [`fixtures/README.md`](fixtures/README.md) and `scripts/fetch_real_data.sh`.
 
-Services: web `:8088` · API `:8080` · PostGIS `:5433` · Redis `:6380`.
+Services: web `:8088` · API `:8080` (this computer only) · PostGIS `:5433` · Redis `:6380`.
 Optional monitoring: `docker compose -f infra/docker-compose.yml --profile monitoring up`
 → Prometheus `:9090`, Grafana `:3000`.
 
@@ -162,6 +162,10 @@ SPRING_PROFILES_ACTIVE=nodb ./gradlew :tracknyc-service:bootRun
 cd web && npm install && npm run dev        # http://localhost:5173
 ```
 
+**On a phone:** run `npm run dev:phone` instead and open the "Network" address it prints, with the
+phone on the same Wi-Fi. This exposes the dev server to everyone on that network. "Trains near me"
+needs HTTPS, so it only works on a deployed site or on the computer itself.
+
 Useful knobs (all in `application.yml`, all overridable by environment variable):
 
 | Setting | Default | What it does |
@@ -173,6 +177,11 @@ Useful knobs (all in `application.yml`, all overridable by environment variable)
 | `tracknyc.push.flush-interval` | `5s` | how often diffs go out to clients |
 | `tracknyc.stale.*` | 90s/300s/60s | fade, remove and vanished-train grace periods |
 | `tracknyc.state.roles` | `ingest,push` | split ingest and push across processes |
+| `tracknyc.rate-limit.forwarded-for-hops` | `0` | trusted proxies appending to `X-Forwarded-For` (nginx `1`, CloudFront + ALB `2`); the client is that many entries from the right, so spoofed left-hand entries are ignored |
+
+**Deployed environments** run with `SPRING_PROFILES_ACTIVE=prod`: database, Redis, mode and
+proxy-hop settings have no defaults there, startup fails naming anything missing, and logs are
+JSON (ECS format).
 
 ### Tests
 

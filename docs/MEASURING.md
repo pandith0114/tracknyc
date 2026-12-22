@@ -96,6 +96,10 @@ Nothing in the resume bullets covers this, and it is the most interesting measur
 project: **how wrong are the estimated positions?** Since there is no ground truth for
 underground trains, measure the predictions the estimate is built on.
 
+**Built in:** the service now measures this live and serves it at `GET /api/accuracy` (per system and
+line, 1/2/5/10 minutes ahead; in memory, so it restarts from zero with the server). The web app shows
+it under *Prediction accuracy* and on the selected train. The method is below.
+
 **Method: predicted vs. actual arrival.** Record the live feeds for a few hours
 (`scripts/fetch_real_data.sh`), then for every (trip, stop) pair compare the arrival time
 predicted *k* minutes ahead with the arrival the feed eventually reported:

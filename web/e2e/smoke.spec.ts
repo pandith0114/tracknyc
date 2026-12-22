@@ -24,7 +24,7 @@ test.describe('live map', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('line filters hide trains', async ({ page }) => {
+  test('focusing a line dims the rest instead of hiding it', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('train-count')).not.toHaveText(/^0 trains/, { timeout: 45_000 });
     const before = parseInt((await page.getByTestId('train-count').innerText()).split(' ')[0], 10);
@@ -32,10 +32,21 @@ test.describe('live map', () => {
     if (await page.getByTestId('filters').getByRole('button', { name: 'Filters' }).isVisible()) {
       await page.getByTestId('filters').getByRole('button', { name: 'Filters' }).click();
     }
-    await page.getByTestId('filter-system-subway').uncheck();
-    await expect(page.getByTestId('train-count')).toHaveText('0 trains');
-    await page.getByTestId('filter-system-subway').check();
-    await expect(page.getByTestId('train-count')).toHaveText(`${before} trains`);
+    await page.getByTestId('filter-route-subway:L').click();
+    await expect(page.getByTestId('filter-route-subway:L')).toHaveAttribute('aria-pressed', 'true');
+    // Every train is still counted; only some are in focus.
+    await expect(page.getByTestId('train-count')).toHaveText(/^\d+ of \d+ trains$/);
+    const [focused, total] = (await page.getByTestId('train-count').innerText()).match(/\d+/g)!.map(Number);
+    expect(focused).toBeLessThan(total);
+    // Its line map opens, and picking it again keeps it there.
+    await expect(page.getByTestId('line-panel')).toBeVisible();
+    if (await page.getByTestId('filters').getByRole('button', { name: 'Filters' }).isHidden()) {
+      await page.getByTestId('filter-route-subway:L').click();
+      await expect(page.getByTestId('line-panel')).toBeVisible();
+    }
+    await page.getByTestId('line-panel').getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByTestId('train-count')).toHaveText(/^\d+ trains$/);
+    if (!live) await expect(page.getByTestId('train-count')).toHaveText(`${before} trains`);
   });
 
   test('a station opens its departure board', async ({ page }) => {
@@ -49,5 +60,21 @@ test.describe('live map', () => {
     await page.getByTestId('departures').locator('tbody tr').first().click();
     await expect(page.getByTestId('train-panel')).toBeVisible();
     await expect(page.getByTestId('train-stops').locator('tbody tr')).not.toHaveCount(0);
+  });
+});
+
+test.describe('3D view', () => {
+  test('toggle tilts the map and back', async ({ page }) => {
+    if (!live) await mockApi(page);
+    await page.goto('/?view=2d');
+    await expect(page.getByTestId('train-count')).not.toHaveText(/^0 trains/, { timeout: 45_000 });
+    if (await page.getByTestId('filters').getByRole('button', { name: 'Filters' }).isVisible()) {
+      await page.getByTestId('filters').getByRole('button', { name: 'Filters' }).click();
+    }
+    await page.getByTestId('view-3d').check();
+    await expect(page.getByTestId('view-3d')).toBeChecked();
+    await page.waitForTimeout(1500); // camera ease
+    await page.getByTestId('view-2d').check();
+    await expect(page.getByTestId('train-count')).not.toHaveText(/^0 trains/);
   });
 });

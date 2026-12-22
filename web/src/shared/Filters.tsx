@@ -1,30 +1,67 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useSheet } from './useSheet';
 import type { RouteView, SystemView } from './types';
-import type { ColorMode } from '../trains/layers';
+import type { Focus } from './focus';
+import type { ColorMode, ViewMode } from '../trains/layers';
+
+export const DISCLAIMER =
+  'Unofficial. Not affiliated with or endorsed by the MTA. Positions are estimates and may be wrong.';
 
 interface Props {
   systems: SystemView[];
-  hiddenSystems: Set<string>;
-  hiddenRoutes: Set<string>;
+  /** Lines in focus; empty = all. */
+  focus: Focus;
   colorMode: ColorMode;
-  onToggleSystem: (id: string) => void;
-  onToggleRoute: (publicId: string) => void;
+  viewMode: ViewMode;
+  onToggleSystem: (publicIds: string[]) => void;
+  /** `add` (shift or cmd/ctrl held) adds or removes the line instead of showing it alone. */
+  onPickRoute: (publicId: string, add: boolean) => void;
+  onClearFocus: () => void;
   onColorMode: (m: ColorMode) => void;
-  onLocate?: () => void;
+  onViewMode: (m: ViewMode) => void;
+  /** Resolves to a message when the location could not be used, else null. */
+  onLocate?: () => Promise<string | null>;
+  /** Extra content at the bottom of the panel. */
+  children?: ReactNode;
 }
 
-/** System and line filters, delay-colour toggle, and the "trains near me" button. */
+/** Line focus (the rest of the map dims rather than disappearing), delay-colour toggle, and the "trains near me" button. */
 export function Filters({
-  systems, hiddenSystems, hiddenRoutes, colorMode, onToggleSystem, onToggleRoute, onColorMode, onLocate,
+  systems, focus, colorMode, viewMode, onToggleSystem, onPickRoute, onClearFocus, onColorMode, onViewMode, onLocate, children,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, tall, sheetRef, sheetStyle, handlers, toggle, resize } = useSheet();
+  const [locateError, setLocateError] = useState<string | null>(null);
+  const locate = async () => {
+    const problem = await onLocate?.();
+    setLocateError(problem ?? null);
+    if (!problem) setOpen(false);
+  };
   return (
-    <div className={`filters ${open ? 'open' : ''}`} data-testid="filters">
-      <button className="filters-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        Filters
-      </button>
+    <div
+      ref={sheetRef}
+      className={`filters ${open ? 'open' : ''} ${tall ? 'tall' : ''}`}
+      style={sheetStyle}
+      data-testid="filters"
+    >
+      <div className="filters-head" {...handlers}>
+        <button className="filters-grab" onClick={resize} aria-label="Resize sheet" />
+        <button className="filters-toggle" onClick={toggle} aria-expanded={open}>
+          Filters
+        </button>
+      </div>
       <div className="filters-body">
-        <fieldset>
+        <fieldset className="choice">
+          <legend>View</legend>
+          <label>
+            <input type="radio" name="view" checked={viewMode === '2d'} onChange={() => onViewMode('2d')} data-testid="view-2d" />
+            2D
+          </label>
+          <label>
+            <input type="radio" name="view" checked={viewMode === '3d'} onChange={() => onViewMode('3d')} data-testid="view-3d" />
+            3D
+          </label>
+        </fieldset>
+        <fieldset className="choice">
           <legend>Colour trains by</legend>
           <label>
             <input type="radio" name="colour" checked={colorMode === 'line'} onChange={() => onColorMode('line')} />
@@ -35,30 +72,43 @@ export function Filters({
             delay
           </label>
         </fieldset>
+        <div className="focus-bar">
+          {focus.size === 0 ? (
+            <span className="muted small">Pick a line to see its map</span>
+          ) : (
+            <button className="focus-clear" onClick={onClearFocus} data-testid="focus-clear">
+              Show all lines
+            </button>
+          )}
+        </div>
         {systems.map((s) => (
-          <fieldset key={s.id}>
+          <fieldset key={s.id} className={`system system-${s.id}`}>
             <legend>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={!hiddenSystems.has(s.id)}
-                  onChange={() => onToggleSystem(s.id)}
-                  data-testid={`filter-system-${s.id}`}
-                />
+              <button
+                className="system-focus"
+                onClick={() => onToggleSystem(s.routes.map((r) => r.publicId))}
+                aria-pressed={focus.size > 0 && s.routes.every((r) => focus.has(r.publicId))}
+                title={`Focus on every ${s.displayName} line`}
+                data-testid={`filter-system-${s.id}`}
+              >
                 {s.displayName}
-              </label>
+              </button>
             </legend>
             <div className="routes">
               {s.routes.map((r: RouteView) => {
-                const hidden = hiddenRoutes.has(r.publicId);
+                const on = focus.has(r.publicId);
+                const dim = focus.size > 0 && !on;
                 return (
                   <button
                     key={r.publicId}
-                    className={`route-chip ${hidden ? 'off' : ''}`}
-                    style={{ background: hidden ? 'transparent' : r.color, color: hidden ? r.color : r.textColor,
-                      borderColor: r.color }}
+                    className={`route-chip ${dim ? 'off' : ''} ${on ? 'on' : ''}`}
+                    aria-pressed={on}
+                    style={{ background: r.color, color: r.textColor, borderColor: on ? '#fff' : r.color }}
                     title={r.longName ?? r.shortName}
-                    onClick={() => onToggleRoute(r.publicId)}
+                    onClick={(e) => {
+                      onPickRoute(r.publicId, e.shiftKey || e.metaKey || e.ctrlKey);
+                      setOpen(false); // on phones the panel would cover the line
+                    }}
                     data-testid={`filter-route-${r.publicId}`}
                   >
                     {r.shortName}
@@ -69,10 +119,13 @@ export function Filters({
           </fieldset>
         ))}
         {onLocate && (
-          <button className="locate" onClick={onLocate} data-testid="locate">
+          <button className="locate" onClick={() => void locate()} data-testid="locate">
             Trains near me
           </button>
         )}
+        {locateError && <p className="muted small" role="alert">{locateError}</p>}
+        {children}
+        <p className="filters-disclaimer muted small">{DISCLAIMER}</p>
       </div>
     </div>
   );

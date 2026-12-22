@@ -42,13 +42,16 @@ services:
       DATABASE_USER: tracknyc
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-tracknyc}
       REDIS_URL: redis://redis:6379
+      TRACKNYC_FORWARDED_FOR_HOPS: "1"   # nginx (web) is the one proxy in front
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
     ports:
-      - "${SERVICE_PORT:-8080}:8080"
+      # Local only: the hop trusted above exists only for traffic that comes through nginx, so a
+      # client reaching this port directly could fake its address and dodge the rate limit.
+      - "127.0.0.1:${SERVICE_PORT:-8080}:8080"
 
   web:
     build:
