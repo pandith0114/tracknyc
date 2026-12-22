@@ -1,0 +1,497 @@
+gtfs_stop_id,complex_id,structure,division
+101,293,elevated,IRT
+103,294,elevated,IRT
+104,295,elevated,IRT
+106,296,elevated,IRT
+107,297,elevated,IRT
+108,298,elevated,IRT
+109,299,elevated,IRT
+110,300,subway,IRT
+111,301,subway,IRT
+112,605,subway,IRT
+113,303,subway,IRT
+114,304,subway,IRT
+115,305,subway,IRT
+116,306,elevated,IRT
+117,307,subway,IRT
+118,308,subway,IRT
+119,309,subway,IRT
+120,310,subway,IRT
+121,311,subway,IRT
+122,312,subway,IRT
+123,313,subway,IRT
+124,314,subway,IRT
+125,614,subway,IRT
+126,316,subway,IRT
+127,611,subway,IRT
+128,318,subway,IRT
+129,319,subway,IRT
+130,320,subway,IRT
+131,321,subway,IRT
+132,601,subway,IRT
+133,323,subway,IRT
+134,324,subway,IRT
+135,325,subway,IRT
+136,326,subway,IRT
+137,327,subway,IRT
+138,328,subway,IRT
+139,329,subway,IRT
+142,635,subway,IRT
+201,416,elevated,IRT
+204,417,elevated,IRT
+205,418,elevated,IRT
+206,419,elevated,IRT
+207,420,elevated,IRT
+208,421,elevated,IRT
+209,422,elevated,IRT
+210,423,elevated,IRT
+211,424,elevated,IRT
+212,425,elevated,IRT
+213,426,elevated,IRT
+214,427,elevated,IRT
+215,428,elevated,IRT
+216,429,elevated,IRT
+217,430,elevated,IRT
+218,431,elevated,IRT
+219,432,elevated,IRT
+220,433,elevated,IRT
+221,434,subway,IRT
+222,603,subway,IRT
+224,438,subway,IRT
+225,439,subway,IRT
+226,440,subway,IRT
+227,441,subway,IRT
+228,624,subway,IRT
+229,628,subway,IRT
+230,333,subway,IRT
+231,334,subway,IRT
+232,620,subway,IRT
+233,336,subway,IRT
+234,337,subway,IRT
+235,617,subway,IRT
+236,339,subway,IRT
+237,340,subway,IRT
+238,341,subway,IRT
+239,626,subway,IRT
+241,353,subway,IRT
+242,354,subway,IRT
+243,355,subway,IRT
+244,356,subway,IRT
+245,357,subway,IRT
+246,358,subway,IRT
+247,359,subway,IRT
+248,343,subway,IRT
+249,344,subway,IRT
+250,345,subway,IRT
+251,346,elevated,IRT
+252,347,elevated,IRT
+253,348,elevated,IRT
+254,349,elevated,IRT
+255,350,elevated,IRT
+256,351,elevated,IRT
+257,352,elevated,IRT
+301,436,subway,IRT
+302,437,subway,IRT
+401,378,elevated,IRT
+402,379,elevated,IRT
+405,380,elevated,IRT
+406,381,elevated,IRT
+407,382,elevated,IRT
+408,383,elevated,IRT
+409,384,elevated,IRT
+410,385,elevated,IRT
+411,386,elevated,IRT
+412,387,elevated,IRT
+413,388,elevated,IRT
+414,604,elevated,IRT
+415,603,subway,IRT
+416,391,subway,IRT
+418,628,subway,IRT
+419,413,subway,IRT
+420,414,subway,IRT
+423,620,subway,IRT
+501,442,at grade,IRT
+502,443,open cut,IRT
+503,444,open cut,IRT
+504,445,open cut,IRT
+505,446,open cut,IRT
+601,360,elevated,IRT
+602,361,elevated,IRT
+603,362,elevated,IRT
+604,363,elevated,IRT
+606,364,elevated,IRT
+607,365,elevated,IRT
+608,366,elevated,IRT
+609,367,elevated,IRT
+610,368,elevated,IRT
+611,369,elevated,IRT
+612,370,elevated,IRT
+613,371,subway,IRT
+614,372,subway,IRT
+615,373,subway,IRT
+616,374,subway,IRT
+617,375,subway,IRT
+618,376,subway,IRT
+619,377,subway,IRT
+621,392,subway,IRT
+622,393,subway,IRT
+623,394,subway,IRT
+624,395,subway,IRT
+625,396,subway,IRT
+626,397,subway,IRT
+627,398,subway,IRT
+628,399,subway,IRT
+629,613,subway,IRT
+630,612,subway,IRT
+631,610,subway,IRT
+632,403,subway,IRT
+633,404,subway,IRT
+634,405,subway,IRT
+635,602,subway,IRT
+636,407,subway,IRT
+637,619,subway,IRT
+638,409,subway,IRT
+639,623,subway,IRT
+640,622,subway,IRT
+701,447,subway,IRT
+702,448,elevated,IRT
+705,449,elevated,IRT
+706,450,elevated,IRT
+707,451,elevated,IRT
+708,452,elevated,IRT
+709,453,elevated,IRT
+710,616,elevated,IRT
+711,455,elevated,IRT
+712,456,elevated,IRT
+713,457,elevated,IRT
+714,458,elevated,IRT
+715,459,elevated,IRT
+716,460,elevated,IRT
+718,461,elevated,IRT
+719,606,elevated,IRT
+720,463,subway,IRT
+721,464,subway,IRT
+723,610,subway,IRT
+724,609,subway,IRT
+725,611,subway,IRT
+726,471,subway,IRT
+901,610,subway,IRT
+902,611,subway,IRT
+A02,143,subway,IND
+A03,144,subway,IND
+A05,145,subway,IND
+A06,146,subway,IND
+A07,147,subway,IND
+A09,605,subway,IND
+A10,149,subway,IND
+A11,150,subway,IND
+A12,151,subway,IND
+A14,152,subway,IND
+A15,153,subway,IND
+A16,154,subway,IND
+A17,155,subway,IND
+A18,156,subway,IND
+A19,157,subway,IND
+A20,158,subway,IND
+A21,159,subway,IND
+A22,160,subway,IND
+A24,614,subway,IND
+A25,162,subway,IND
+A27,611,subway,IND
+A28,164,subway,IND
+A30,165,subway,IND
+A31,618,subway,IND
+A32,167,subway,IND
+A33,168,subway,IND
+A34,169,subway,IND
+A36,624,subway,IND
+A38,628,subway,IND
+A40,173,subway,IND
+A41,636,subway,IND
+A42,175,subway,IND
+A43,176,subway,IND
+A44,177,subway,IND
+A45,627,subway,IND
+A46,179,subway,IND
+A47,180,subway,IND
+A48,181,subway,IND
+A49,182,subway,IND
+A50,183,subway,IND
+A51,621,subway,IND
+A52,185,subway,IND
+A53,186,subway,IND
+A54,187,subway,IND
+A55,188,subway,IND
+A57,189,subway,IND
+A59,190,elevated,IND
+A60,191,elevated,IND
+A61,192,elevated,IND
+A63,193,elevated,IND
+A64,194,elevated,IND
+A65,195,elevated,IND
+B04,221,subway,IND
+B06,222,subway,IND
+B08,223,subway,IND
+B10,224,subway,IND
+B12,59,open cut,BMT
+B13,60,elevated,BMT
+B14,61,elevated,BMT
+B15,62,elevated,BMT
+B16,615,elevated,BMT
+B17,64,elevated,BMT
+B18,65,elevated,BMT
+B19,66,elevated,BMT
+B20,67,elevated,BMT
+B21,68,elevated,BMT
+B22,69,elevated,BMT
+B23,70,elevated,BMT
+D01,210,subway,IND
+D03,211,subway,IND
+D04,212,subway,IND
+D05,213,subway,IND
+D06,214,subway,IND
+D07,215,subway,IND
+D08,216,subway,IND
+D09,217,subway,IND
+D10,218,subway,IND
+D11,604,subway,IND
+D12,220,subway,IND
+D13,151,subway,IND
+D14,277,subway,IND
+D15,225,subway,IND
+D16,609,subway,IND
+D17,607,subway,IND
+D18,228,subway,IND
+D19,601,subway,IND
+D20,167,subway,IND
+D21,619,subway,IND
+D22,231,subway,IND
+D24,617,subway,BMT
+D25,41,subway,BMT
+D26,42,open cut,BMT
+D27,43,open cut,BMT
+D28,44,open cut,BMT
+D29,45,open cut,BMT
+D30,46,open cut,BMT
+D31,47,open cut,BMT
+D32,48,open cut,BMT
+D33,49,open cut,BMT
+D34,50,open cut,BMT
+D35,51,open cut,BMT
+D37,52,open cut,BMT
+D38,53,open cut,BMT
+D39,54,open cut,BMT
+D40,55,elevated,BMT
+D41,56,elevated,BMT
+D42,57,elevated,BMT
+D43,58,viaduct,BMT
+E01,624,subway,IND
+F01,254,subway,IND
+F02,255,subway,IND
+F03,256,subway,IND
+F04,257,subway,IND
+F05,258,subway,IND
+F06,259,subway,IND
+F07,260,subway,IND
+F09,606,subway,IND
+F11,612,subway,IND
+F12,276,subway,IND
+F14,232,subway,IND
+F15,625,subway,IND
+F16,234,subway,IND
+F18,235,subway,IND
+F20,236,subway,IND
+F21,237,subway,IND
+F22,238,viaduct,IND
+F23,608,viaduct,IND
+F24,240,subway,IND
+F25,241,subway,IND
+F26,242,subway,IND
+F27,243,subway,IND
+F29,244,elevated,IND
+F30,245,elevated,IND
+F31,246,elevated,IND
+F32,247,elevated,IND
+F33,248,elevated,IND
+F34,249,elevated,IND
+F35,250,elevated,IND
+F36,251,elevated,IND
+F38,252,elevated,IND
+F39,253,elevated,IND
+G05,278,subway,IND
+G06,279,subway,IND
+G07,280,subway,IND
+G08,261,subway,IND
+G09,262,subway,IND
+G10,263,subway,IND
+G11,264,subway,IND
+G12,265,subway,IND
+G13,266,subway,IND
+G14,616,subway,IND
+G15,268,subway,IND
+G16,269,subway,IND
+G18,270,subway,IND
+G19,271,subway,IND
+G20,272,subway,IND
+G21,273,subway,IND
+G22,606,subway,IND
+G24,282,subway,IND
+G26,283,subway,IND
+G28,284,subway,IND
+G29,629,subway,IND
+G30,286,subway,IND
+G31,287,subway,IND
+G32,288,subway,IND
+G33,289,subway,IND
+G34,290,subway,IND
+G35,291,subway,IND
+G36,292,subway,IND
+H01,196,at grade,IND
+H02,197,at grade,IND
+H03,198,at grade,IND
+H04,199,at grade,IND
+H06,204,viaduct,IND
+H07,205,viaduct,IND
+H08,206,viaduct,IND
+H09,207,viaduct,IND
+H10,208,viaduct,IND
+H11,209,viaduct,IND
+H12,200,viaduct,IND
+H13,201,viaduct,IND
+H14,202,viaduct,IND
+H15,203,at grade,IND
+J12,80,elevated,BMT
+J13,81,elevated,BMT
+J14,82,elevated,BMT
+J15,83,elevated,BMT
+J16,84,elevated,BMT
+J17,85,elevated,BMT
+J19,86,elevated,BMT
+J20,87,elevated,BMT
+J21,88,elevated,BMT
+J22,89,elevated,BMT
+J23,90,elevated,BMT
+J24,91,elevated,BMT
+J27,621,elevated,BMT
+J28,93,elevated,BMT
+J29,94,elevated,BMT
+J30,95,elevated,BMT
+J31,96,elevated,BMT
+L01,618,subway,BMT
+L02,601,subway,BMT
+L03,602,subway,BMT
+L05,118,subway,BMT
+L06,119,subway,BMT
+L08,120,subway,BMT
+L10,629,subway,BMT
+L11,122,subway,BMT
+L12,123,subway,BMT
+L13,124,subway,BMT
+L14,125,subway,BMT
+L15,126,subway,BMT
+L16,127,subway,BMT
+L17,630,subway,BMT
+L19,129,subway,BMT
+L20,130,subway,BMT
+L21,131,subway,BMT
+L22,621,elevated,BMT
+L24,133,elevated,BMT
+L25,134,elevated,BMT
+L26,135,elevated,BMT
+L27,136,elevated,BMT
+L28,137,at grade,BMT
+L29,138,at grade,BMT
+M01,108,elevated,BMT
+M04,109,elevated,BMT
+M05,110,elevated,BMT
+M06,111,elevated,BMT
+M08,630,elevated,BMT
+M09,113,elevated,BMT
+M10,114,elevated,BMT
+M11,97,elevated,BMT
+M12,98,elevated,BMT
+M13,99,elevated,BMT
+M14,100,elevated,BMT
+M16,101,elevated,BMT
+M18,625,subway,BMT
+M19,103,subway,BMT
+M20,623,subway,BMT
+M21,622,subway,BMT
+M22,628,subway,BMT
+M23,107,subway,BMT
+N02,71,open cut,BMT
+N03,72,open cut,BMT
+N04,615,open cut,BMT
+N05,74,open cut,BMT
+N06,75,open cut,BMT
+N07,76,open cut,BMT
+N08,77,open cut,BMT
+N09,78,open cut,BMT
+N10,79,open cut,BMT
+Q01,623,subway,BMT
+Q03,477,subway,IND
+Q04,476,subway,IND
+Q05,475,subway,IND
+R01,1,elevated,BMT
+R03,2,elevated,BMT
+R04,3,elevated,BMT
+R05,4,elevated,BMT
+R06,5,elevated,BMT
+R08,6,elevated,BMT
+R09,461,elevated,BMT
+R11,613,subway,BMT
+R13,8,subway,BMT
+R14,9,subway,BMT
+R15,10,subway,BMT
+R16,611,subway,BMT
+R17,607,subway,BMT
+R18,13,subway,BMT
+R19,14,subway,BMT
+R20,602,subway,BMT
+R21,16,subway,BMT
+R22,17,subway,BMT
+R23,623,subway,BMT
+R24,20,subway,BMT
+R25,624,subway,BMT
+R26,22,subway,BMT
+R27,635,subway,BMT
+R28,620,subway,BMT
+R29,636,subway,BMT
+R30,26,subway,BMT
+R31,617,subway,BMT
+R32,28,subway,BMT
+R33,608,subway,BMT
+R34,30,subway,BMT
+R35,31,subway,BMT
+R36,32,subway,BMT
+R39,33,subway,BMT
+R40,34,subway,BMT
+R41,35,subway,BMT
+R42,36,subway,BMT
+R43,37,subway,BMT
+R44,38,subway,BMT
+R45,39,subway,BMT
+S01,627,elevated,BMT
+S03,141,open cut,BMT
+S04,626,open cut,BMT
+S09,522,at grade,SIR
+S11,523,at grade,SIR
+S13,519,open cut,SIR
+S14,518,embankment,SIR
+S15,517,open cut,SIR
+S16,516,open cut,SIR
+S17,515,open cut,SIR
+S18,514,embankment,SIR
+S19,513,open cut,SIR
+S20,512,embankment,SIR
+S21,511,open cut,SIR
+S22,510,open cut,SIR
+S23,509,open cut,SIR
+S24,508,embankment,SIR
+S25,507,embankment,SIR
+S26,506,embankment,SIR
+S27,505,open cut,SIR
+S28,504,elevated,SIR
+S29,503,elevated,SIR
+S30,502,at grade,SIR
+S31,501,open cut,SIR

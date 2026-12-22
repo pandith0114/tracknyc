@@ -17,6 +17,8 @@ import nyc.tracknyc.network.SystemNetwork;
 import nyc.tracknyc.network.Trip;
 import nyc.tracknyc.position.TrainState;
 import nyc.tracknyc.realtime.RtFeed;
+import nyc.tracknyc.track.SystemTracks;
+import nyc.tracknyc.track.TrackService;
 
 /**
  * Builds the live departure board of a station and the detail view of one train, straight from the
@@ -56,7 +58,15 @@ public class DepartureBoardService {
     private final TrainPipeline pipeline;
     private final TrainSnapshots live;
 
+    private final TrackService tracks;                // null: one board per station
+
     public DepartureBoardService(NetworkLookup networks, TrainPipeline pipeline, TrainSnapshots live) {
+        this(networks, pipeline, live, null);
+    }
+
+    public DepartureBoardService(NetworkLookup networks, TrainPipeline pipeline, TrainSnapshots live,
+                                 TrackService tracks) {
+        this.tracks = tracks;
         this.networks = networks;
         this.pipeline = pipeline;
         this.live = live;
@@ -78,7 +88,13 @@ public class DepartureBoardService {
             return Optional.empty();
         }
         Stop station = net.stationOf(parts[1]).orElse(maybeStop.get());
-        Set<String> platforms = Set.copyOf(net.platformsOf(station.id()));
+        // One board for the whole complex: every member station's platforms.
+        Optional<SystemTracks.Complex> complex = tracks == null ? Optional.empty() : tracks.complexOf(net, station.id());
+        Set<String> platforms = new java.util.HashSet<>();
+        for (String member : complex.map(SystemTracks.Complex::stations).orElse(List.of(station.id()))) {
+            platforms.add(member);
+            platforms.addAll(net.platformsOf(member));
+        }
         Instant wall = pipeline.now();
         List<Departure> departures = new ArrayList<>();
         Set<String> routesHere = new java.util.TreeSet<>();
@@ -93,7 +109,7 @@ public class DepartureBoardService {
                     continue;
                 }
                 for (RtFeed.StopTimeUpdate stu : tu.stopTimeUpdates()) {
-                    if (!platforms.contains(stu.stopId()) && !stu.stopId().equals(station.id())) {
+                    if (!platforms.contains(stu.stopId())) {
                         continue;
                     }
                     Instant when = stu.arrivalOrDeparture();
@@ -116,7 +132,8 @@ public class DepartureBoardService {
                             route == null ? "#808183" : "#" + route.color(),
                             trip.map(Trip::headsign).filter(h -> !h.isBlank())
                                     .orElseGet(() -> lastStopName(net, tu)),
-                            tu.nyct() != null ? tu.nyct().direction() : directionOf(stu.stopId(), station.id(), trip),
+                            tu.nyct() != null ? tu.nyct().direction() : directionOf(stu.stopId(),
+                                    net.stationOf(stu.stopId()).map(Stop::id).orElse(station.id()), trip),
                             wallArrival,
                             stu.departureOrArrival() == null ? null : stu.departureOrArrival().minus(d.clockOffset()),
                             Math.max(0, Duration.between(feedNow, when).toMinutes()),
@@ -128,7 +145,7 @@ public class DepartureBoardService {
         }
         departures.sort(Comparator.comparing(Departure::arrival));
         List<Departure> top = departures.size() > BOARD_LIMIT ? departures.subList(0, BOARD_LIMIT) : departures;
-        return Optional.of(new DepartureBoard(NetworkModel.publicId(net.system(), station.id()), station.name(),
+        return Optional.of(new DepartureBoard(NetworkModel.publicId(net.system(), station.id()), complex.map(SystemTracks.Complex::name).orElse(station.name()),
                 net.system(), station.location().lat(), station.location().lon(), List.copyOf(routesHere), wall,
                 List.copyOf(top)));
     }

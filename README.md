@@ -206,12 +206,27 @@ python3 scripts/fixtures/gen_static.py --check   # fixtures still reproducible?
 | `GET /api/stations/{id}/departures` | live departure board |
 | `GET /api/stations/nearby?lat=&lon=` | stations near a point ("trains near me") |
 | `GET /api/lines`, `/api/stations` | GeoJSON line geometry and stations |
+| `GET /api/tracks` | lanes, shared track, station complexes, platforms and crossings |
 | `GET /api/systems` | systems and routes, for the filters |
 | `GET /api/feeds/health` | per-feed status, data age, circuit state |
 | `GET /actuator/prometheus` | metrics |
 
 Public endpoints are rate-limited per client IP (token bucket, 20 req/s burst 40); the stream is
 bounded by the gateway's connection cap instead.
+
+### Tracks, lanes and crossings
+
+The service builds a track layout from the loaded timetable (`nyc.tracknyc.track`):
+
+- Route shapes that share track are merged onto one centreline, striped with each line colour.
+- Trains keep to the right of their direction of travel; express trains use the inner lanes.
+- Station complexes and elevated or underground sections come from the MTA's
+  [Subway Stations](https://data.ny.gov/d/39hk-dx4f) list, bundled in `resources/tracks/`.
+- No feed says how deep a tunnel is. Where tunnels cross, the order is estimated from when each
+  division was built, and can be corrected in `resources/tracks/subway-overrides.json`, which also
+  holds the East River bridges. Add `?debug=crossings` to the address to see which line is on top.
+
+Lane positions are this map's own layout, not surveyed track.
 
 ### Metrics
 

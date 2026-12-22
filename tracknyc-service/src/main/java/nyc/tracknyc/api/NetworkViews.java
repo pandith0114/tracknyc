@@ -7,14 +7,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import nyc.live.core.geo.LatLon;
-import nyc.live.core.geo.Polyline;
 import nyc.tracknyc.network.NetworkModel;
 import nyc.tracknyc.network.Route;
-import nyc.tracknyc.network.Segment;
 import nyc.tracknyc.network.Stop;
 import nyc.tracknyc.network.SystemNetwork;
 import nyc.tracknyc.network.Trip;
+import nyc.tracknyc.track.SystemTracks;
 
 /** Builds the static JSON / GeoJSON documents served to the map. Pure functions over the model. */
 public final class NetworkViews {
@@ -37,51 +35,27 @@ public final class NetworkViews {
         return out;
     }
 
-    /** One LineString feature per (route, shape); falls back to segments if a feed has no shapes. */
-    public static Map<String, Object> lines(SystemNetwork net) {
-        Map<String, String> routeByShape = new LinkedHashMap<>();
-        for (Trip t : net.trips()) {
-            if (t.shapeId() != null) {
-                routeByShape.putIfAbsent(t.shapeId(), t.routeId());
-            }
-        }
+    /** One LineString feature per track shape, carrying the lane, height and level of each vertex. */
+    public static Map<String, Object> lines(SystemNetwork net, SystemTracks tracks) {
         List<Map<String, Object>> features = new ArrayList<>();
-        routeByShape.forEach((shapeId, routeId) -> {
-            Polyline line = net.shapes().get(shapeId);
-            if (line != null) {
-                features.add(lineFeature(net, routeId, shapeId, line));
+        tracks.shapes().forEach((shapeId, shape) -> {
+            Route r = net.route(shape.route()).orElse(null);
+            Map<String, Object> props = new LinkedHashMap<>();
+            props.put("system", net.system());
+            props.put("routeId", shape.route());
+            props.put("route", r == null ? shape.route() : r.displayName());
+            props.put("color", "#" + (r == null ? "808183" : r.color()));
+            props.put("shapeId", shapeId);
+            props.put("lane", shape.lane());
+            props.put("z", shape.z());
+            props.put("level", shape.level());
+            List<double[]> coords = new ArrayList<>(shape.path().length / 2);
+            for (int i = 0; i < shape.path().length; i += 2) {
+                coords.add(new double[] {shape.path()[i + 1], shape.path()[i]});
             }
+            features.add(feature(Map.of("type", "LineString", "coordinates", coords), props));
         });
-        if (features.isEmpty()) {
-            Map<String, String> routeBySegment = new HashMap<>();
-            for (Trip t : net.trips()) {
-                for (int i = 1; i < t.stopCount(); i++) {
-                    routeBySegment.putIfAbsent(Segment.key(t.stopId(i - 1), t.stopId(i)), t.routeId());
-                }
-            }
-            for (Segment s : net.segments()) {
-                String routeId = routeBySegment.get(s.key());
-                if (routeId != null) {
-                    features.add(lineFeature(net, routeId, s.key(), s.geometry()));
-                }
-            }
-        }
         return featureCollection(features);
-    }
-
-    private static Map<String, Object> lineFeature(SystemNetwork net, String routeId, String id, Polyline line) {
-        Route r = net.route(routeId).orElse(null);
-        Map<String, Object> props = new LinkedHashMap<>();
-        props.put("system", net.system());
-        props.put("routeId", routeId);
-        props.put("route", r == null ? routeId : r.displayName());
-        props.put("color", "#" + (r == null ? "808183" : r.color()));
-        props.put("shapeId", id);
-        List<double[]> coords = new ArrayList<>(line.size());
-        for (LatLon p : line.points()) {
-            coords.add(new double[] {p.lon(), p.lat()});
-        }
-        return feature(Map.of("type", "LineString", "coordinates", coords), props);
     }
 
     /** Stations with the routes that stop there. */

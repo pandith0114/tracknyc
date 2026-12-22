@@ -2,6 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import type {
   AccuracyResponse, DepartureBoard, FeedsHealthResponse, NearbyStation, SystemView, TrainDetail, TrainsResponse,
 } from './types';
+import type { SystemTracks } from '../track/types';
 
 /** Base URL of the API; same origin by default (nginx / Vite proxy forward /api). */
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
@@ -15,6 +16,7 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 export const api = {
+  tracks: () => getJson<(SystemTracks & { system: string })[]>('/api/tracks'),
   accuracy: (signal?: AbortSignal) => getJson<AccuracyResponse>('/api/accuracy', signal),
   systems: (signal?: AbortSignal) => getJson<SystemView[]>('/api/systems', signal),
   lines: (signal?: AbortSignal) => getJson<FeatureCollection>('/api/lines', signal),

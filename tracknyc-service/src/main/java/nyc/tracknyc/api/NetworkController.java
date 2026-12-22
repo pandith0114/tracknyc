@@ -7,6 +7,8 @@ import java.util.Map;
 import nyc.tracknyc.app.NetworkService;
 import nyc.tracknyc.config.TrackNycProperties;
 import nyc.tracknyc.network.SystemNetwork;
+import nyc.tracknyc.track.SystemTracks;
+import nyc.tracknyc.track.TrackService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +28,10 @@ public class NetworkController {
     private final NetworkService networks;
     private final TrackNycProperties props;
 
-    public NetworkController(NetworkService networks, TrackNycProperties props) {
+    private final TrackService tracks;
+
+    public NetworkController(NetworkService networks, TrackNycProperties props, TrackService tracks) {
+        this.tracks = tracks;
         this.networks = networks;
         this.props = props;
     }
@@ -46,7 +51,14 @@ public class NetworkController {
     /** One GeoJSON layer per system (or all systems merged). Cacheable: changes at most nightly. */
     @GetMapping("/lines")
     public ResponseEntity<Map<String, Object>> lines(@RequestParam(required = false) String system) {
-        return cached(collect(system, NetworkViews::lines));
+        return cached(collect(system, net -> NetworkViews.lines(net, tracks.tracks(net))));
+    }
+
+    /** Lanes, shared track, station complexes and crossings, one entry per system. */
+    @GetMapping("/tracks")
+    public ResponseEntity<List<SystemTracks>> tracks() {
+        List<SystemTracks> out = networks.model().systems().stream().map(tracks::tracks).toList();
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(10)).cachePublic()).body(out);
     }
 
     @GetMapping("/stations")

@@ -7,6 +7,7 @@ import nyc.live.core.feed.FeedHealthTracker;
 import nyc.live.core.push.SsePushGateway;
 import nyc.live.core.state.LatestStateStore;
 import nyc.live.core.state.MessageBus;
+import nyc.tracknyc.track.TrackService;
 import nyc.tracknyc.app.DepartureBoardService;
 import nyc.tracknyc.app.LiveTrainService;
 import nyc.tracknyc.app.NetworkService;
@@ -43,7 +44,7 @@ public class PushConfiguration {
     }
 
     @Bean
-    DepartureBoardService departureBoardService(NetworkService networks, TrainPipeline pipeline, LiveTrainService live) {
-        return new DepartureBoardService(networks, pipeline, live);
+    DepartureBoardService departureBoardService(NetworkService networks, TrainPipeline pipeline, TrackService tracks, LiveTrainService live) {
+        return new DepartureBoardService(networks, pipeline, live, tracks);
     }
 }

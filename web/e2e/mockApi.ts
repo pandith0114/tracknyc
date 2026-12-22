@@ -38,6 +38,22 @@ export const stations = {
   ],
 };
 
+export const tracks = [{
+  system: 'subway', shapes: {}, crossings: [],
+  ribbons: lines.features.map((f) => ({
+    routes: [f.properties.routeId], routeColors: [f.properties.color.slice(1)], colors: [f.properties.color.slice(1)],
+    tracks: 2, level: 0, path: f.geometry.coordinates.flatMap(([lon, lat]) => [lon, lat, 0]), why: 'mock',
+  })),
+  platforms: stations.features.map((f) => ({
+    id: f.properties.id.split(':')[1], complex: f.properties.id, at: f.geometry.coordinates, bearing: 90, z: 0,
+    level: 0, tracks: 2,
+  })),
+  complexes: stations.features.map((f) => ({
+    id: f.properties.id, name: f.properties.name, at: [f.geometry.coordinates[1], f.geometry.coordinates[0]],
+    routes: f.properties.routes, stations: [f.properties.id.split(':')[1]], main: f.properties.id.split(':')[1],
+  })),
+}];
+
 export function train(id: string, routeId: string, lon: number, lat: number, delaySec: number, nextStopName: string) {
   return {
     id: `subway:${id}`, system: 'subway', feedId: routeId === 'L' ? 'subway-l' : 'subway-1234567', routeId, tripId: id,
@@ -105,6 +121,7 @@ export async function mockApi(page: Page) {
   await page.route('https://tiles.openfreemap.org/**', (r) => r.abort());
   await page.route('**/api/systems', (r) => json(r, systems));
   await page.route('**/api/lines**', (r) => json(r, lines));
+  await page.route('**/api/tracks', (r) => json(r, tracks));
   await page.route('**/api/stations', (r) => json(r, stations));
   await page.route('**/api/trains', (r) => json(r, { generatedAt: now(), count: 3, trains: trains() }));
   await page.route('**/api/feeds/health', (r) => json(r, health()));

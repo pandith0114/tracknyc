@@ -13,6 +13,7 @@ import nyc.live.core.feed.FeedPoller;
 import nyc.live.core.feed.PollingPolicy;
 import nyc.live.core.geo.MotionProfile;
 import nyc.live.core.state.LatestStateStore;
+import nyc.tracknyc.track.TrackService;
 import nyc.tracknyc.accuracy.AccuracyReports;
 import nyc.tracknyc.accuracy.AccuracyTracker;
 import nyc.tracknyc.api.RateLimitFilter;
@@ -61,6 +62,11 @@ public class TrackNycConfiguration {
     NetworkService networkService(TrackNycProperties props, ObjectProvider<PostgisGtfsLoader> loader,
                                   ObjectProvider<PostgisNetworkRepository> repository) {
         return new NetworkService(props, loader.getIfAvailable(), repository.getIfAvailable());
+    }
+
+    @Bean
+    TrackService trackService() {
+        return new TrackService();
     }
 
     @Bean
